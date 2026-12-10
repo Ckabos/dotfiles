@@ -185,17 +185,20 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
     hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
     hl.exec_cmd("/home/efrain/Varda-Theme/themes/setCursor.sh")
-    hl.exec_cmd("play /home/efrain/OkPanel/ags/sounds/zelda-botw-startup.mp3")
+    hl.exec_cmd("play /home/efrain/.local/share/sounds/zelda-botw-startup.mp3")
     hl.exec_cmd("uwsm app -- /home/efrain/.config/hypr/scripts/launchers/firefoxHomePageServer.sh")
-    hl.exec_cmd("systemctl --user start okpanel.service")
+    -- Caelestia (Quickshell) es el shell. Se lanza con `qs`, no por
+    -- systemd: Quickshell ya se encarga de mantenerse vivo y así el log queda
+    -- en el journal de la sesión.
+    hl.exec_cmd("qs -c caelestia")
     hl.exec_cmd("uwsm app -- udiskie -anT")
     hl.exec_cmd("uwsm app -- syncthing")
     hl.exec_cmd("uwsm app -- polkit-gnome-authentication-agent-1.desktop")
     hl.exec_cmd("uwsm app -- hypridle")
     -- Agente de bluetooth: empareja entrante (diálogos), notifica conexiones y
-    -- ayuda a reconectar dispositivos de confianza. Sale en el tray de OkPanel.
+    -- ayuda a reconectar dispositivos de confianza. Sale en el tray del shell.
     hl.exec_cmd("uwsm app -- blueman-applet")
-    -- kanshi (layout de monitores) se arranca igual que okpanel: por systemd,
+    -- kanshi (layout de monitores) va por systemd,
     -- pero disparado DESDE AQUÍ. Su unit dice WantedBy=graphical-session.target
     -- y ese target nunca se activa en esta sesión de Hyprland, así que confiar
     -- solo en el target dejaba el servicio muerto y los monitores sin acomodar.

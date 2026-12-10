@@ -4,15 +4,15 @@
 local mainMod = "SUPER"
 
 -- Definir la ruta del panel (Actualizado para usar el binario global en tu $PATH)
-local okpanel = "okpanel"
+local caelestia = "caelestia"
 
 -- ======================
 -- General
 -- ======================
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + ALT + Q", hl.dsp.exit())
--- Reinicia OkPanel vía systemd (evita instancias huérfanas / bucle de reinicios)
-hl.bind(mainMod .. " + ALT + R", hl.dsp.exec_cmd("systemctl --user restart okpanel.service"))
+-- Reinicia el shell (Caelestia)
+hl.bind(mainMod .. " + ALT + R", hl.dsp.exec_cmd("caelestia shell -r"))
 
 -- ======================
 -- Bloqueo de Pantalla
@@ -28,11 +28,13 @@ hl.bind(mainMod .. " + ALT + return", hl.dsp.exec_cmd("uwsm app -- kitty --sessi
 hl.bind(mainMod .. " + ALT + y", hl.dsp.exec_cmd("uwsm app -- yazi-kitty.sh"))
 hl.bind(mainMod .. " + ALT + b", hl.dsp.exec_cmd("uwsm app -- kitty -e btop"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("nautilus"))
--- Reverse Shell Generator de OkPanel (estilo revshells.com)
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("ags request -i OkPanel reverseShells"))
--- Wallpapers de OkPanel (locales + álbum remoto de Google Photos)
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("ags request -i OkPanel wallpapers"))
--- bind = $mainMod, period, exec, ags request -i OkPanel "emojis"
+-- Reverse Shell Generator (estilo revshells.com)
+-- PENDIENTE: el generador de reverse shells todavía no tiene panel propio en
+-- Caelestia (el servicio y la lista existen, falta el drawer que los abra).
+-- hl.bind(mainMod .. " + R", ...)
+-- Selector de wallpapers
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("caelestia wallpaper"))
+-- Emojis: caelestia-cli ya trae un picker (caelestia emoji)
 hl.bind("SUPER + period", hl.dsp.exec_cmd("smile"))
 -- Mueve el workspace actual al SIGUIENTE monitor (relativo +1, con vuelta).
 -- Genérico: no depende de nombres de monitor; Hyprland cicla por todos.
@@ -40,27 +42,27 @@ hl.bind(mainMod .. " + T", hl.dsp.workspace.move({ monitor = "+1" }))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("sh -c 'dest=\"$HOME/Imágenes/Screenshots/screenshot_$(date +%Y-%m-%d_%H-%M-%S).png\"; grim -g \"$(slurp)\" \"$dest\" && swappy -f \"$dest\" && wl-copy < \"$dest\"'"))
 
 -- ======================
--- OkPanel (Menús y Widgets)
+-- Shell (Menús y Widgets)
 -- ======================
 -- Launcher
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(okpanel .. " launcher"))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("caelestia shell drawers toggle launcher"))
 -- launcher (Atajo alternativo)
-hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd(okpanel .. " launcher"))
+hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("caelestia shell drawers toggle launcher"))
 -- Programas
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(okpanel .. " menu"))
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("caelestia shell drawers toggle dashboard"))
 -- Calendario
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(okpanel .. " calendar"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("caelestia shell drawers toggle dashboard"))
 -- Portapapeles y Notificaciones
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(okpanel .. " clipboard"))
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(okpanel .. " notification"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("caelestia clipboard"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("caelestia shell drawers toggle dashboard"))
 -- No molestar (silencia pop-ups y sonido de notificación).
--- Llama directo a la app: el cliente okpanel filtra comandos no listados.
-hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("ags request -i OkPanel dnd"))
+-- IPC del shell.
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("caelestia shell notifs toggleDnd"))
 -- Screenshots
-hl.bind("print", hl.dsp.exec_cmd(okpanel .. " screenshot"))
+hl.bind("print", hl.dsp.exec_cmd("caelestia screenshot"))
 -- OCR: selecciona un área y copia su texto al portapapeles (tesseract spa+eng).
--- También está como botón "OCR" dentro del panel de Print.
-hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("/home/efrain/OkPanel/ags/shellScripts/ocr.sh"))
+-- Script propio, independiente del shell.
+hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("/home/efrain/.local/bin/ocr-region"))
 
 -- ======================
 -- Gestión de Ventanas
@@ -186,9 +188,9 @@ hl.bind(mainMod .. " + ALT + mouse:272", hl.dsp.window.resize())
 -- Volume and Media / Brightness
 -- ======================
 -- Se ha actualizado 'bindl' a 'bindel' en el volumen para permitir mantener presionada la tecla
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(okpanel .. " volume-up"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(okpanel .. " volume-down"), { locked = true, repeating = true })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd(okpanel .. " mute"), { locked = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+ -l 1.0"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
@@ -197,6 +199,6 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("/home/efrain/.config/hypr/scripts/brightness/changeBrightness.sh increase"), { locked = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("/home/efrain/.config/hypr/scripts/brightness/changeBrightness.sh decrease"), { locked = true })
 
--- Tecla de calculadora: abre el launcher de OkPanel directo en modo "=" (cálculo).
+-- Tecla de calculadora: el launcher de Caelestia ya trae modo cálculo.
 -- Si tu tecla no dispara, ejecuta `wev` y cambia XF86Calculator por el keysym real.
-hl.bind("XF86Calculator", hl.dsp.exec_cmd("ags request -i OkPanel calc"))
+hl.bind("XF86Calculator", hl.dsp.exec_cmd("caelestia shell drawers toggle launcher"))

@@ -5,25 +5,25 @@
 hl.config({
     general = {
         col = {
-            active_border = { colors = { "rgba(FF2719ff)", "rgba(0B0B0Eff)", "rgba(19DEFFff)", "rgba(0B0B0Eff)", "rgba(FF19D1ff)", "rgba(0B0B0Eff)", "rgba(FF2719ff)" }, angle = 45 },
-            inactive_border = "rgba(0B0B0Eff)",
+            active_border = { colors = { "rgba(3619FFff)", "rgba(0C0619ff)", "rgba(19FFBCff)", "rgba(0C0619ff)", "rgba(19B5FFff)", "rgba(0C0619ff)", "rgba(3619FFff)" }, angle = 45 },
+            inactive_border = "rgba(0C0619ff)",
         },
     },
     group = {
         col = {
-            border_active = { colors = { "rgba(FF2719ff)", "rgba(0B0B0Eff)", "rgba(19DEFFff)", "rgba(0B0B0Eff)", "rgba(FF19D1ff)", "rgba(0B0B0Eff)", "rgba(FF2719ff)" }, angle = 45 },
-            border_inactive = "rgba(0B0B0Eff)",
-            border_locked_active = { colors = { "rgba(FF2719ff)", "rgba(0B0B0Eff)", "rgba(19DEFFff)", "rgba(0B0B0Eff)", "rgba(FF19D1ff)", "rgba(0B0B0Eff)", "rgba(FF2719ff)" }, angle = 45 },
-            border_locked_inactive = "rgba(0B0B0Eff)",
+            border_active = { colors = { "rgba(3619FFff)", "rgba(0C0619ff)", "rgba(19FFBCff)", "rgba(0C0619ff)", "rgba(19B5FFff)", "rgba(0C0619ff)", "rgba(3619FFff)" }, angle = 45 },
+            border_inactive = "rgba(0C0619ff)",
+            border_locked_active = { colors = { "rgba(3619FFff)", "rgba(0C0619ff)", "rgba(19FFBCff)", "rgba(0C0619ff)", "rgba(19B5FFff)", "rgba(0C0619ff)", "rgba(3619FFff)" }, angle = 45 },
+            border_locked_inactive = "rgba(0C0619ff)",
         },
         groupbar = {
             col = {
-                active = "rgba(19A5FFff)",
-                inactive = "rgba(21212B80)",
-                locked_active = "rgba(19A5FFff)",
-                locked_inactive = "rgba(21212B80)",
+                active = "rgba(3719FFff)",
+                inactive = "rgba(200E3D80)",
+                locked_active = "rgba(3719FFff)",
+                locked_inactive = "rgba(200E3D80)",
             },
-            text_color = "rgba(C4EAEEff)",
+            text_color = "rgba(BFF2DFff)",
         },
     },
 })
