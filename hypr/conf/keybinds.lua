@@ -90,13 +90,17 @@ hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers tog
 -- Portapapeles: panel propio con historial y bóveda de fijados. El selector
 -- de la CLI (`caelestia clipboard`) sigue disponible, pero no tiene bóveda.
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle clipboard"))
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle dashboard"))
+-- Notificaciones: viven en la barra lateral, no en el dashboard.
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle sidebar"))
 -- No molestar (silencia pop-ups y sonido de notificación).
 -- IPC del shell.
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs -c caelestia ipc call notifs toggleDnd"))
 -- Screenshots
 -- A ~/Imágenes/Screenshots, no al caché de Caelestia (que se purga).
-hl.bind("print", hl.dsp.exec_cmd("/home/efrain/.local/bin/screenshot-full"))
+-- Grabador de pantalla: su tarjeta está en el panel de utilidades.
+hl.bind("print", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle utilities"))
+-- La captura de pantalla completa, que antes estaba en Print.
+hl.bind(mainMod .. " + CTRL + Print", hl.dsp.exec_cmd("/home/efrain/.local/bin/screenshot-full"))
 -- OCR: selecciona un área y copia su texto al portapapeles (tesseract spa+eng).
 -- Script propio, independiente del shell.
 hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("/home/efrain/.local/bin/ocr-region"))
