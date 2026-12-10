@@ -28,14 +28,48 @@ hl.bind(mainMod .. " + ALT + return", hl.dsp.exec_cmd("uwsm app -- kitty --sessi
 hl.bind(mainMod .. " + ALT + y", hl.dsp.exec_cmd("uwsm app -- yazi-kitty.sh"))
 hl.bind(mainMod .. " + ALT + b", hl.dsp.exec_cmd("uwsm app -- kitty -e btop"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("nautilus"))
--- Reverse Shell Generator (estilo revshells.com)
--- PENDIENTE: el generador de reverse shells todavía no tiene panel propio en
--- Caelestia (el servicio y la lista existen, falta el drawer que los abra).
--- hl.bind(mainMod .. " + R", ...)
+-- Generador de reverse shells (estilo revshells.com)
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle revshells"))
+
+-- Recordatorios: pide los minutos y luego el mensaje. Adaptado del plugin
+-- omarchy.reminders de Ryoku; el backend es ~/.local/bin/caelestia-reminder.
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle reminders"))
+
+-- Pruebas de velocidad (adaptadas de omarchy.speedtest y omarchy.disk-speedtest).
+-- Abrir lanza la medición; cerrar la corta.
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle speedtest"))
+hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle diskSpeedtest"))
+
+-- QR de la Wi-Fi conectada (adaptado de omarchy.wifiqr). La contraseña va
+-- oculta hasta que se pulsa.
+hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle wifiqr"))
+
+-- Uso de Claude Code (adaptado de omarchy.agents). Se calcula de las
+-- transcripciones locales, no del caché de estadísticas, que se queda viejo.
+hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle agents"))
+
+-- Tailscale: estado y máquinas del tailnet (adaptado de omarchy.tailscale).
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle tailscale"))
+
+-- Reloj mundial (adaptado de omarchy.elsewhen). Las ciudades se eligen en
+-- ~/.config/caelestia/worldclock.json.
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle worldclock"))
+
+-- Fijar una captura al escritorio como nota flotante (adaptado de ryopin).
+-- Arrastrar la mueve, la rueda la escala, doble clic la copia, botón central
+-- o la ✕ la quita. Mod+SHIFT+ALT+P las quita todas.
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("/home/efrain/.local/bin/caelestia-pin"))
+hl.bind(mainMod .. " + SHIFT + ALT + P", hl.dsp.exec_cmd("/home/efrain/.local/bin/caelestia-pin --clear"))
+
+-- Anotar una captura (adaptado de ryoshot): recuadro, flecha, contador y
+-- tapar. Ctrl+S guarda, Ctrl+C copia, Ctrl+Z deshace, Esc cierra.
+hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("/home/efrain/.local/bin/caelestia-annotate"))
 -- Selector de wallpapers
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("caelestia wallpaper"))
--- Emojis: caelestia-cli ya trae un picker (caelestia emoji)
-hl.bind("SUPER + period", hl.dsp.exec_cmd("caelestia emoji -p"))
+-- Emojis: panel propio adaptado de omarchy.emojis. Enter copia, Shift+Enter
+-- teclea en la ventana de debajo. El picker de la CLI sigue disponible con
+-- `caelestia emoji -p` si lo prefieres.
+hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle emojis"))
 -- Mueve el workspace actual al SIGUIENTE monitor (relativo +1, con vuelta).
 -- Genérico: no depende de nombres de monitor; Hyprland cicla por todos.
 hl.bind(mainMod .. " + T", hl.dsp.workspace.move({ monitor = "+1" }))
@@ -53,7 +87,9 @@ hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers tog
 -- Calendario
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle dashboard"))
 -- Portapapeles y Notificaciones
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("caelestia clipboard"))
+-- Portapapeles: panel propio con historial y bóveda de fijados. El selector
+-- de la CLI (`caelestia clipboard`) sigue disponible, pero no tiene bóveda.
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle clipboard"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle dashboard"))
 -- No molestar (silencia pop-ups y sonido de notificación).
 -- IPC del shell.
@@ -197,8 +233,11 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Brightness
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("/home/efrain/.config/hypr/scripts/brightness/changeBrightness.sh increase"), { locked = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("/home/efrain/.config/hypr/scripts/brightness/changeBrightness.sh decrease"), { locked = true })
+-- Van por el atajo global del shell (appid "caelestia") en vez de llamar a
+-- brightnessctl: así Caelestia se entera del cambio y muestra el OSD. El paso
+-- se ajusta con services.brightnessIncrement en ~/.config/caelestia/shell.json.
+hl.bind("XF86MonBrightnessUp", hl.dsp.global("caelestia:brightnessUp"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.global("caelestia:brightnessDown"), { locked = true, repeating = true })
 
 -- Tecla de calculadora: el launcher de Caelestia ya trae modo cálculo.
 -- Si tu tecla no dispara, ejecuta `wev` y cambia XF86Calculator por el keysym real.

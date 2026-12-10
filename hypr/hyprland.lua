@@ -37,11 +37,9 @@ require("conf.layerRules")
 -- Sonido de inicio de sesión (The Legend of Zelda - BotW). Anterior: desktop-login.oga
 -- exec-once=play $HOME/.config/hypr/assets/sounds/desktop-login.oga
 
--- Execute the text monitor
--- exec-once = wl-paste --type text --watch cliphist store 
-
--- Execute the image monitor
--- exec-once = wl-paste --type image --watch cliphist store
+-- Los vigilantes del portapapeles: sin ellos nada se guarda en cliphist y el
+-- panel del historial sale siempre vacío. Quedaron comentados en la migración
+-- de .conf a Lua, con la sintaxis vieja de exec-once.
 
 -- -----------------------------------------------------------------------------
 -- 3. STARTUP APPLICATIONS (Via UWSM)
@@ -191,6 +189,9 @@ hl.on("hyprland.start", function()
     -- systemd: Quickshell ya se encarga de mantenerse vivo y así el log queda
     -- en el journal de la sesión.
     hl.exec_cmd("qs -c caelestia")
+    -- Historial del portapapeles (ver nota de arriba).
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd("uwsm app -- udiskie -anT")
     hl.exec_cmd("uwsm app -- syncthing")
     hl.exec_cmd("uwsm app -- polkit-gnome-authentication-agent-1.desktop")
