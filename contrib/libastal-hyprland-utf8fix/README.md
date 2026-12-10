@@ -49,10 +49,34 @@ astal_hyprland_hyprland_handle_event: assertion 'line != NULL' failed
 
 Ver `null-safety.patch`.
 
+## El assert de `specialWorkspace` (Hyprland 0.57)
+
+Hyprland 0.57 devuelve el `specialWorkspace` de cada monitor **sin campo
+`id`** cuando no hay ninguno activo, que es el caso normal:
+
+```json
+"specialWorkspace": { "address": "", "type": "", "name": "" }
+```
+
+`monitor.vala` lo leía con `get_int_member("id")` a secas, así que json-glib
+emitía un `json_object_get_int_member: assertion 'node != NULL' failed` por
+monitor y por sincronización — unas 280 entradas de journal al día.
+
+No rompía nada (devolvía 0, y el workspace 0 es justamente "ninguno"), pero
+tapaba errores reales en el log. El parche lee el id solo si el miembro
+existe. Ver `special-workspace-id.patch`.
+
+Localizado con:
+
+```sh
+gdb -q -ex 'set breakpoint pending on' -ex 'break g_return_if_fail_warning' \
+    --args gjs -m /run/user/1000/ags.js ~/OkPanel/ags
+```
+
 ## Reconstruir / reinstalar
 
 Necesario tras actualizar Astal (el paquete es `-git`). El `PKGBUILD` toma
-la fuente del repo ya clonado en la caché de yay y aplica ambos parches en
+la fuente del repo ya clonado en la caché de yay y aplica los tres parches en
 `prepare()` (verifica los patrones antes de escribir).
 
 ```sh
