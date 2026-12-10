@@ -236,7 +236,7 @@ hl.window_rule({
 -- W7 – Control de audio pavucontrol (TE LLEVA)
 hl.window_rule({
     match = {
-        class = "^(org\\.pulseaudio\\.pavucontrol|Pavucontrol|pavucontrol-qt)$",
+        class = "^(org\\.pulseaudio\\.pavucontrol|Pavucontrol|pavucontrol-qt|mullvad-vpn)$",
     },
     workspace = "7",
 })

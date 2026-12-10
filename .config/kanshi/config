@@ -18,10 +18,15 @@
 # El panel de la laptop no trae número de serie en su EDID (wlr-randr no
 # imprime línea "Serial:" para eDP-1) — kanshi exige rellenar el campo que
 # falta con el literal "Unknown", si no el criterio nunca matchea.
+#
+# El panel es "China Star ... 0x146B" y es 1920x1200. Antes decía
+# "LG Display 0x0764" / 1920x1080, del equipo anterior: ningún perfil
+# matcheaba y el layout nunca se aplicaba. Se usa "mode preferred" para no
+# volver a clavar una resolución que el panel podría no soportar.
 
 # Solo la laptop (sin monitores externos).
 profile laptop-solo {
-    output "LG Display 0x0764 Unknown" mode 1920x1080@60.02 position 0,0
+    output "China Star Optoelectronics Technology Co., Ltd 0x146B Unknown" mode preferred position 0,0
 }
 
 # Esta laptop + 2 Dell (setup actual): U2415 izquierda, laptop centro, P2421
@@ -30,7 +35,7 @@ profile laptop-solo {
 # queden parejos con el borde inferior de la pantalla de la laptop.
 profile laptop-2dell {
     output "Dell Inc. DELL U2415 XKV0P0423GGU" mode 1920x1200@59.95 position 0,-120
-    output "LG Display 0x0764 Unknown" mode 1920x1080@60.02 position 1920,0
+    output "China Star Optoelectronics Technology Co., Ltd 0x146B Unknown" mode preferred position 1920,0
     output "Dell Inc. DELL P2421 GXSL773" mode 1920x1200@59.95 position 3840,-120
 }
 
@@ -50,6 +55,6 @@ profile laptop-2dell {
 # recalcularlas.
 profile laptop-2genericos {
     output DP-2 mode preferred position 0,0
-    output "LG Display 0x0764 Unknown" mode 1920x1080@60.02 position 1920,0
+    output "China Star Optoelectronics Technology Co., Ltd 0x146B Unknown" mode preferred position 1920,0
     output HDMI-A-1 mode preferred position 3840,0
 }
