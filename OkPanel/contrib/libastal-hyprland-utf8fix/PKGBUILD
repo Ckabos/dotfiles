@@ -8,8 +8,8 @@
 
 pkgname=libastal-hyprland-git
 _pkgname=hyprland
-pkgver=r986.cbcd9f4
-pkgrel=100
+pkgver=r87.cbcd9f4
+pkgrel=1
 provides=(astal-hyprland libastal-hyprland libastal-hyprland.so=0-64)
 pkgdesc="Library and cli tool for Hyprland IPC sockets (parche local: tolera títulos no-UTF8)"
 arch=(x86_64)
@@ -69,6 +69,33 @@ if src.count(old) != 1:
     raise SystemExit(f"ERROR: patrón de focused_client no encontrado tal cual (esperado 1, hallado {src.count(old)}).")
 p.write_text(src.replace(old, new))
 PYEOF
+
+  # Null-safety #3: Hyprland 0.57 devuelve el specialWorkspace de cada monitor
+  # SIN campo "id" cuando no hay ninguno activo (el caso normal):
+  #   "specialWorkspace": { "address": "", "type": "", "name": "" }
+  # monitor.vala lo lee con get_int_member("id") a secas, y json-glib emite
+  # 'json_object_get_int_member: assertion node != NULL failed' por monitor y
+  # por sincronización (~280 al día). Ver special-workspace-id.patch.
+  python3 - <<'PYEOF2'
+import pathlib
+p = pathlib.Path("lib/hyprland/src/monitor.vala")
+src = p.read_text()
+old = """        active_workspace = hyprland.get_workspace((int)obj.get_object_member("activeWorkspace").get_int_member("id"));
+        special_workspace = hyprland.get_workspace((int)obj.get_object_member("specialWorkspace").get_int_member("id"));
+    }"""
+new = """        active_workspace = hyprland.get_workspace(workspace_id_of(obj, "activeWorkspace"));
+        special_workspace = hyprland.get_workspace(workspace_id_of(obj, "specialWorkspace"));
+    }
+
+    private static int workspace_id_of(Json.Object obj, string member) {
+        var ws = obj.get_object_member(member);
+        if (ws == null || !ws.has_member("id")) return 0;
+        return (int)ws.get_int_member("id");
+    }"""
+if src.count(old) != 1:
+    raise SystemExit(f"ERROR: patron de workspaces del monitor no hallado (esperado 1, hallado {src.count(old)}).")
+p.write_text(src.replace(old, new))
+PYEOF2
 
   # Null-safety #2: en watch_socket(), read_line_async puede devolver null en
   # EOF (el socket2 de eventos se reconecta); pasar null a handle_event()

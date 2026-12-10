@@ -1,0 +1,35 @@
+From: parche local - specialWorkspace sin "id" en Hyprland 0.57
+
+Hyprland 0.57 devuelve el specialWorkspace de cada monitor SIN el campo "id"
+cuando no hay ninguno activo (que es el caso normal):
+
+    "specialWorkspace": { "address": "", "type": "", "name": "" }
+
+monitor.vala llama get_int_member("id") sobre ese objeto sin comprobar nada, y
+json-glib emite por cada llamada:
+
+    json_object_get_int_member: assertion 'node != NULL' failed
+
+Es un assert por monitor en cada sincronización (arranque, eventos de ventana,
+cambios de foco): ~280 entradas de log al día en un equipo normal. No rompe
+nada —get_int_member devuelve 0 y el workspace 0 es el "ninguno" correcto—
+pero ensucia el journal y esconde errores reales.
+
+El parche lee el id solo si el miembro existe, y usa 0 si no. Mismo resultado,
+sin el assert. Se aplica igual a activeWorkspace por simetría: hoy siempre
+trae "id", pero nada garantiza que siga así.
+
+--- a/lib/hyprland/src/monitor.vala
++++ b/lib/hyprland/src/monitor.vala
+@@ -XX,8 +XX,12 @@ internal void sync(Json.Object obj) {
+-        active_workspace = hyprland.get_workspace((int)obj.get_object_member("activeWorkspace").get_int_member("id"));
+-        special_workspace = hyprland.get_workspace((int)obj.get_object_member("specialWorkspace").get_int_member("id"));
++        active_workspace = hyprland.get_workspace(workspace_id_of(obj, "activeWorkspace"));
++        special_workspace = hyprland.get_workspace(workspace_id_of(obj, "specialWorkspace"));
++    }
++
++    private static int workspace_id_of(Json.Object obj, string member) {
++        var ws = obj.get_object_member(member);
++        if (ws == null || !ws.has_member("id")) return 0;
++        return (int)ws.get_int_member("id");
+     }
