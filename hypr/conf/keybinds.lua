@@ -45,19 +45,19 @@ hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("sh -c 'dest=\"$HOME/Imágenes/Sc
 -- Shell (Menús y Widgets)
 -- ======================
 -- Launcher
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("caelestia shell drawers toggle launcher"))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle launcher"))
 -- launcher (Atajo alternativo)
-hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("caelestia shell drawers toggle launcher"))
+hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle launcher"))
 -- Programas
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("caelestia shell drawers toggle dashboard"))
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle dashboard"))
 -- Calendario
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("caelestia shell drawers toggle dashboard"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle dashboard"))
 -- Portapapeles y Notificaciones
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("caelestia clipboard"))
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("caelestia shell drawers toggle dashboard"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle dashboard"))
 -- No molestar (silencia pop-ups y sonido de notificación).
 -- IPC del shell.
-hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("caelestia shell notifs toggleDnd"))
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs -c caelestia ipc call notifs toggleDnd"))
 -- Screenshots
 hl.bind("print", hl.dsp.exec_cmd("caelestia screenshot"))
 -- OCR: selecciona un área y copia su texto al portapapeles (tesseract spa+eng).
@@ -201,4 +201,4 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("/home/efrain/.config/hypr/scri
 
 -- Tecla de calculadora: el launcher de Caelestia ya trae modo cálculo.
 -- Si tu tecla no dispara, ejecuta `wev` y cambia XF86Calculator por el keysym real.
-hl.bind("XF86Calculator", hl.dsp.exec_cmd("caelestia shell drawers toggle launcher"))
+hl.bind("XF86Calculator", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle launcher"))
