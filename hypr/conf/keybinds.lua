@@ -35,11 +35,11 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("nautilus"))
 -- Selector de wallpapers
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("caelestia wallpaper"))
 -- Emojis: caelestia-cli ya trae un picker (caelestia emoji)
-hl.bind("SUPER + period", hl.dsp.exec_cmd("smile"))
+hl.bind("SUPER + period", hl.dsp.exec_cmd("caelestia emoji -p"))
 -- Mueve el workspace actual al SIGUIENTE monitor (relativo +1, con vuelta).
 -- Genérico: no depende de nombres de monitor; Hyprland cicla por todos.
 hl.bind(mainMod .. " + T", hl.dsp.workspace.move({ monitor = "+1" }))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("sh -c 'dest=\"$HOME/Imágenes/Screenshots/screenshot_$(date +%Y-%m-%d_%H-%M-%S).png\"; grim -g \"$(slurp)\" \"$dest\" && swappy -f \"$dest\" && wl-copy < \"$dest\"'"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("caelestia screenshot -r slurp -f"))
 
 -- ======================
 -- Shell (Menús y Widgets)
@@ -59,7 +59,8 @@ hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers tog
 -- IPC del shell.
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs -c caelestia ipc call notifs toggleDnd"))
 -- Screenshots
-hl.bind("print", hl.dsp.exec_cmd("caelestia screenshot"))
+-- A ~/Imágenes/Screenshots, no al caché de Caelestia (que se purga).
+hl.bind("print", hl.dsp.exec_cmd("/home/efrain/.local/bin/screenshot-full"))
 -- OCR: selecciona un área y copia su texto al portapapeles (tesseract spa+eng).
 -- Script propio, independiente del shell.
 hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("/home/efrain/.local/bin/ocr-region"))
