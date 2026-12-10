@@ -66,7 +66,12 @@ hl.monitor({
 -- razonable antes de que kanshi actúe (o si kanshi no está corriendo).
 hl.monitor({
     output = "eDP-1",
-    mode = "1920x1080@60.02",
+    -- "preferred" y no un modo fijo: el modo hardcodeado (1920x1080@60.02) venía
+    -- del panel anterior (LG Display 0x0764). Este equipo trae un panel China
+    -- Star de 1920x1200 que NO soporta 1080p, así que la regla lo dejaba por
+    -- debajo de su resolución nativa, perdiendo 120px de alto. Con "preferred"
+    -- Hyprland usa siempre el modo nativo, sea cual sea el panel.
+    mode = "preferred",
     position = "0x0",
     scale = "1",
 })
