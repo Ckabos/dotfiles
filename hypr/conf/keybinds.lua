@@ -64,6 +64,12 @@ hl.bind(mainMod .. " + SHIFT + ALT + P", hl.dsp.exec_cmd("/home/efrain/.local/bi
 -- Anotar una captura (adaptado de ryoshot): recuadro, flecha, contador y
 -- tapar. Ctrl+S guarda, Ctrl+C copia, Ctrl+Z deshace, Esc cierra.
 hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("/home/efrain/.local/bin/caelestia-annotate"))
+
+-- Mantener la pantalla despierta. Sin argumentos alterna indefinidamente; el
+-- script acepta además duraciones (45m, 2h), "until 18:30" y
+-- "while <comando>". El estado es el mismo que la tarjeta del panel de
+-- utilidades, así que nunca se contradicen.
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("/home/efrain/.local/bin/caelestia-awake"))
 -- Selector de wallpapers
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("caelestia wallpaper"))
 -- Emojis: panel propio adaptado de omarchy.emojis. Enter copia, Shift+Enter
