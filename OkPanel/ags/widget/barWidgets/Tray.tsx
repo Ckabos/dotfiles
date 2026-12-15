@@ -8,8 +8,11 @@ import AstalTray from "gi://AstalTray?version=0.1";
 
 const tray = AstalTray.get_default()
 
-export default function ({vertical, bar}: { vertical: boolean, bar: Bar }) {
+// Tracker basado en referencias de memoria para evitar el bug de "duplicate keys" de Chrome
+const instanceTracker = new WeakMap<any, string>();
+let idCounter = 0;
 
+export default function ({vertical, bar}: { vertical: boolean, bar: Bar }) {
     return <box>
         <With value={variableConfig.barWidgets.tray.collapsable.asAccessor()}>
             {(collapse) => {
@@ -18,6 +21,7 @@ export default function ({vertical, bar}: { vertical: boolean, bar: Bar }) {
                     return <box
                         orientation={vertical ? Gtk.Orientation.VERTICAL : Gtk.Orientation.HORIZONTAL}>
                         <revealer
+                            transitionType={vertical ? Gtk.RevealerTransitionType.SLIDE_DOWN : Gtk.RevealerTransitionType.SLIDE_RIGHT}
                             revealChild={revealed}>
                             <TrayContent vertical={vertical}/>
                         </revealer>
@@ -45,29 +49,46 @@ function TrayContent({vertical}: { vertical: boolean }) {
     return <box
         orientation={vertical ? Gtk.Orientation.VERTICAL : Gtk.Orientation.HORIZONTAL}
         visible={createBinding(tray, "items").as((items) => items.length > 0)}>
-        <For each={createBinding(tray, "items")} id={(it) => it.id}>
-            {(item: AstalTray.TrayItem) => {
-                if (item.id === null) {
-                    return <box/>
+        <For 
+            each={createBinding(tray, "items")} 
+            id={(item: AstalTray.TrayItem) => {
+                if (!item) return `empty-${Math.random()}`;
+                
+                if (!instanceTracker.has(item)) {
+                    instanceTracker.set(item, `tray-item-${idCounter++}`);
                 }
-                let ag_handler: number;
+                return instanceTracker.get(item)!;
+            }}
+        >
+            {(item: AstalTray.TrayItem) => {
+                if (!item) return <box/>;
 
-                const menuButton = <menubutton
+                let notifyId: number;
+
+                return <menubutton
                     cssClasses={["trayMenuButton"]}
                     tooltipMarkup={createBinding(item, "tooltipMarkup")}
                     menuModel={createBinding(item, "menuModel")}
-                    onDestroy={() => item.disconnect(ag_handler)}
-                    $={self => {
-                        ag_handler = item.connect("notify::action-group", () => {
-                            self.insert_action_group("dbusmenu", item.get_action_group())
-                        })
+                    onDestroy={() => {
+                        // Limpieza al destruir el widget para evitar deadlocks en DBus
+                        if (item && notifyId > 0) {
+                            item.disconnect(notifyId);
+                        }
+                    }}
+                    $={(self: Gtk.MenuButton) => {
+                        // Hook de inicialización usando '$' para compatibilidad con gnim
+                        const updateActionGroup = () => {
+                            const group = item.get_action_group();
+                            if (group) {
+                                self.insert_action_group("dbusmenu", group);
+                            }
+                        };
+
+                        updateActionGroup();
+                        notifyId = item.connect("notify::action-group", updateActionGroup);
                     }}>
                     <image gicon={createBinding(item, "gicon")}/>
-                </menubutton> as Gtk.MenuButton
-
-                menuButton.insert_action_group("dbusmenu", item.get_action_group())
-
-                return menuButton
+                </menubutton>
             }}
         </For>
     </box>

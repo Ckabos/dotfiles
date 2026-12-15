@@ -15,7 +15,9 @@ import {SystemMenuWidget} from "../../config/schema/definitions/systemMenuWidget
 import {appendChildren, removeAllChildren} from "../utils/widgets";
 import QuickActions from "./widgets/QuickActions";
 
-const {audio} = Wp.get_default()!
+// Validación de seguridad para evitar crashes si el servicio de audio no está listo
+const wp = Wp.get_default();
+const audio = wp ? wp.audio : null;
 
 export const integratedMenuWidth = 430
 
@@ -31,10 +33,13 @@ export function closeIntegratedMenu() {
 
 let mainBox: Gtk.Box
 
+// Bandera Singleton para evitar fugas de memoria y Stacks duplicados en GTK
+let widgetsInitialized = false;
+
 let network: Gtk.Widget
 let bluetooth: Gtk.Widget
-let audioOut: Gtk.Widget
-let audioIn: Gtk.Widget
+let audioOut: Gtk.Widget | null = null
+let audioIn: Gtk.Widget | null = null
 let powerProfile: Gtk.Widget
 let lookAndFeel: Gtk.Widget
 let mpris: Gtk.Widget
@@ -43,17 +48,23 @@ let clock: Gtk.Widget
 let quickActions1: Gtk.Widget
 let quickActions2: Gtk.Widget
 
-function createSystemWidgets() {
+function initSystemWidgets() {
+    if (widgetsInitialized) return; // Si ya existen en memoria, no los re-creamos
+
     network = <NetworkControls/> as Gtk.Widget
     bluetooth = <BluetoothControls/> as Gtk.Widget
-    audioOut = <EndpointControls
-        defaultEndpoint={audio.default_speaker}
-        endpointsBinding={createBinding(audio, "speakers")}
-        getIcon={getVolumeIcon}/> as Gtk.Widget
-    audioIn = <EndpointControls
-        defaultEndpoint={audio.default_microphone}
-        endpointsBinding={createBinding(audio, "microphones")}
-        getIcon={getMicrophoneIcon}/> as Gtk.Widget
+    
+    if (audio) {
+        audioOut = <EndpointControls
+            defaultEndpoint={audio.default_speaker}
+            endpointsBinding={createBinding(audio, "speakers")}
+            getIcon={getVolumeIcon}/> as Gtk.Widget
+        audioIn = <EndpointControls
+            defaultEndpoint={audio.default_microphone}
+            endpointsBinding={createBinding(audio, "microphones")}
+            getIcon={getMicrophoneIcon}/> as Gtk.Widget
+    }
+
     powerProfile = <PowerProfileControls/> as Gtk.Widget
     lookAndFeel = <LookAndFeelControls/> as Gtk.Widget
     mpris = <MediaPlayers/> as Gtk.Widget
@@ -67,36 +78,25 @@ function createSystemWidgets() {
         actions={variableConfig.systemMenu.quickActions2.actions.asAccessor()}
         maxSize={variableConfig.systemMenu.quickActions2.maxPerRow.asAccessor()}
     /> as Gtk.Widget
+
+    widgetsInitialized = true;
 }
 
-function getListOfWidgets(
-    widgets: SystemMenuWidget[],
-): Gtk.Widget[] {
+function getListOfWidgets(widgets: SystemMenuWidget[]): Gtk.Widget[] {
     return [...new Set(
         widgets.map((widget) => {
             switch (widget) {
-                case SystemMenuWidget.NETWORK:
-                    return network
-                case SystemMenuWidget.NOTIFICATION_HISTORY:
-                    return notificationHistory
-                case SystemMenuWidget.BLUETOOTH:
-                    return bluetooth
-                case SystemMenuWidget.CLOCK:
-                    return clock
-                case SystemMenuWidget.AUDIO_OUT:
-                    return audioOut
-                case SystemMenuWidget.AUDIO_IN:
-                    return audioIn
-                case SystemMenuWidget.LOOK_AND_FEEL:
-                    return lookAndFeel
-                case SystemMenuWidget.MPRIS_PLAYERS:
-                    return mpris
-                case SystemMenuWidget.POWER_PROFILE:
-                    return powerProfile
-                case SystemMenuWidget.QUICK_ACTIONS_1:
-                    return quickActions1
-                case SystemMenuWidget.QUICK_ACTIONS_2:
-                    return quickActions2
+                case SystemMenuWidget.NETWORK: return network;
+                case SystemMenuWidget.NOTIFICATION_HISTORY: return notificationHistory;
+                case SystemMenuWidget.BLUETOOTH: return bluetooth;
+                case SystemMenuWidget.CLOCK: return clock;
+                case SystemMenuWidget.AUDIO_OUT: return audioOut || <box/> as Gtk.Widget;
+                case SystemMenuWidget.AUDIO_IN: return audioIn || <box/> as Gtk.Widget;
+                case SystemMenuWidget.LOOK_AND_FEEL: return lookAndFeel;
+                case SystemMenuWidget.MPRIS_PLAYERS: return mpris;
+                case SystemMenuWidget.POWER_PROFILE: return powerProfile;
+                case SystemMenuWidget.QUICK_ACTIONS_1: return quickActions1;
+                case SystemMenuWidget.QUICK_ACTIONS_2: return quickActions2;
             }
         })
     )]
@@ -104,6 +104,7 @@ function getListOfWidgets(
 
 export default function () {
     const unsub = variableConfig.systemMenu.widgets.asAccessor().subscribe(() => {
+        if (!mainBox) return;
         removeAllChildren(mainBox)
         appendChildren(mainBox, getListOfWidgets(variableConfig.systemMenu.widgets.get()))
     })
@@ -127,9 +128,7 @@ export default function () {
                 spacing={10}
                 $={(self) => {
                     mainBox = self
-
-                    createSystemWidgets()
-
+                    initSystemWidgets() // Instanciación segura
                     appendChildren(self, getListOfWidgets(variableConfig.systemMenu.widgets.get()))
                 }}/>
         </Gtk.ScrolledWindow>

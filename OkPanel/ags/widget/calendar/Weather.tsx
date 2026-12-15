@@ -109,7 +109,7 @@ function updateWeather() {
             });
         })
         .catch((error) => {
-            logError(error);
+            console.error(error); // Cambiado a console.error nativo
         })
         .finally(() => {
             console.log("Weather done")
@@ -118,64 +118,51 @@ function updateWeather() {
 
 export function getWeatherIcon(code: number | null, isDay: boolean = true): string {
     const nf = {
-        sun: "",         // nf-weather-day_sunny
-        moon: "",        // nf-weather-night_clear
-        cloudy: "",      // nf-weather-cloud
-        partlyCloudyDay: "", // nf-weather-day_cloudy
-        partlyCloudyNight: "", // nf-weather-night_alt_cloudy
-        overcast: "",    // nf-weather-cloudy
-        fog: "",         // nf-weather-fog
-        drizzle: "",     // nf-weather-showers
-        rain: "",        // nf-weather-rain
-        thunderstorm: "", // nf-weather-storm_showers
-        snow: "",        // nf-weather-snow
-        sleet: "",       // nf-weather-sleet
-        unknown: "",     // nf-weather-na
+        sun: "",         
+        moon: "",        
+        cloudy: "",      
+        partlyCloudyDay: "", 
+        partlyCloudyNight: "", 
+        overcast: "",    
+        fog: "",         
+        drizzle: "",      
+        rain: "",        
+        thunderstorm: "", 
+        snow: "",        
+        sleet: "",       
+        unknown: "",     
     };
 
     switch (code) {
-        case 0:
-            return isDay ? nf.sun : nf.moon;
+        case 0: return isDay ? nf.sun : nf.moon;
         case 1:
-        case 2:
-            return isDay ? nf.partlyCloudyDay : nf.partlyCloudyNight;
-        case 3:
-            return nf.overcast;
+        case 2: return isDay ? nf.partlyCloudyDay : nf.partlyCloudyNight;
+        case 3: return nf.overcast;
         case 45:
-        case 48:
-            return nf.fog;
+        case 48: return nf.fog;
         case 51:
         case 53:
-        case 55:
-            return nf.drizzle;
+        case 55: return nf.drizzle;
         case 56:
-        case 57:
-            return nf.sleet;
+        case 57: return nf.sleet;
         case 61:
         case 63:
-        case 65:
-            return nf.rain;
+        case 65: return nf.rain;
         case 66:
-        case 67:
-            return nf.sleet;
+        case 67: return nf.sleet;
         case 71:
         case 73:
         case 75:
-        case 77:
-            return nf.snow;
+        case 77: return nf.snow;
         case 80:
         case 81:
-        case 82:
-            return nf.rain;
+        case 82: return nf.rain;
         case 85:
-        case 86:
-            return nf.snow;
+        case 86: return nf.snow;
         case 95:
         case 96:
-        case 99:
-            return nf.thunderstorm;
-        default:
-            return nf.unknown;
+        case 99: return nf.thunderstorm;
+        default: return nf.unknown;
     }
 }
 
@@ -184,9 +171,7 @@ let network = AstalNetwork.get_default()
 let updateInterval: AstalIO.Time | null = null
 
 function setupUpdateInterval() {
-    if (updateIntervalBinding !== null) {
-        return
-    }
+    if (updateIntervalBinding !== null) return;
 
     updateIntervalBinding = createBinding(network, "connectivity")
     const unsub = updateIntervalBinding.subscribe(() => {
@@ -195,38 +180,35 @@ function setupUpdateInterval() {
             updateInterval = null
         }
         if (network.connectivity === AstalNetwork.Connectivity.FULL) {
-            updateInterval = interval(WEATHER_UPDATE_INTERVAL, () => {
-                updateWeather()
-            })
-            return;
+            updateInterval = interval(WEATHER_UPDATE_INTERVAL, () => updateWeather())
         }
     })
-    onCleanup(unsub)
+    
+    // Limpieza estricta
+    onCleanup(() => {
+        unsub();
+        if (updateInterval) {
+            updateInterval.cancel();
+            updateInterval = null;
+        }
+        updateIntervalBinding = null;
+    });
 
     if (network.connectivity === AstalNetwork.Connectivity.FULL) {
-        updateInterval = interval(WEATHER_UPDATE_INTERVAL, () => {
-            updateWeather()
-        })
-        return;
+        updateInterval = interval(WEATHER_UPDATE_INTERVAL, () => updateWeather())
     }
 }
 
 export default function() {
     setupUpdateInterval()
 
-    const hourlyWeather = createComputed([
-        weather
-    ], (weather) => {
+    const hourlyWeather = createComputed([weather], (w) => {
         const now = new Date()
-        return weather.hourly
-            .filter((h) => h.time >= now)
-            .slice(0, 4)
+        return w.hourly.filter((h) => h.time >= now).slice(0, 4)
     })
 
-    const dailyWeather = createComputed([
-        weather
-    ], (weather) => {
-        return weather.daily.slice(0, 4)
+    const dailyWeather = createComputed([weather], (w) => {
+        return w.daily.slice(0, 4)
     })
 
     return <box
@@ -234,15 +216,13 @@ export default function() {
         spacing={10}>
         <label
             cssClasses={["labelXL"]}
-            label={weather.as((weather) => {
-                const code = weather?.current?.weatherCode;
-                const isDay = weather?.current?.isDay;
-                const temp = weather?.current?.temperature;
+            label={weather.as((w) => {
+                const code = w?.current?.weatherCode;
+                const isDay = w?.current?.isDay;
+                const temp = w?.current?.temperature;
                 const unit = variableConfig.weather.temperatureUnit.asAccessor().get();
 
-                if (code == null || isDay == null || temp == null) {
-                    return "N/A";
-                }
+                if (code == null || isDay == null || temp == null) return "N/A";
 
                 const icon = getWeatherIcon(code, isDay === 1);
                 return `${icon}  ${temp}${unit === TemperatureUnits.F ? "F" : "C"}`;
@@ -251,46 +231,31 @@ export default function() {
             halign={Gtk.Align.CENTER}
             spacing={30}
             orientation={Gtk.Orientation.HORIZONTAL}>
-            <box
-                orientation={Gtk.Orientation.VERTICAL}>
+            <box orientation={Gtk.Orientation.VERTICAL}>
                 <label
                     cssClasses={["labelMedium"]}
-                    label={weather.as((weather) => {
-                        const humidity = weather?.current?.humidity;
-                        return humidity != null ? `  ${humidity}%` : "N/A";
-                    })}
+                    label={weather.as((w) => w?.current?.humidity != null ? `  ${w.current.humidity}%` : "N/A")}
                 />
-                <label
-                    cssClasses={["labelSmall"]}
-                    label="Humidity"/>
+                <label cssClasses={["labelSmall"]} label="Humidity"/>
             </box>
 
-            <box
-                orientation={Gtk.Orientation.VERTICAL}>
+            <box orientation={Gtk.Orientation.VERTICAL}>
                 <label
                     cssClasses={["labelMedium"]}
-                    label={weather.as((weather) => {
-                        const uv = weather?.current?.uvIndex;
-                        return uv != null ? `󱩅 ${uv}` : "N/A";
-                    })}
+                    label={weather.as((w) => w?.current?.uvIndex != null ? `󱩅 ${w.current.uvIndex}` : "N/A")}
                 />
-                <label
-                    cssClasses={["labelSmall"]}
-                    label="UV index"/>
+                <label cssClasses={["labelSmall"]} label="UV index"/>
             </box>
-            <box
-                orientation={Gtk.Orientation.VERTICAL}>
+            <box orientation={Gtk.Orientation.VERTICAL}>
                 <label
                     cssClasses={["labelMedium"]}
-                    label={weather.as((weather) => {
-                        const wind = weather?.current?.windSpeed;
+                    label={weather.as((w) => {
+                        const wind = w?.current?.windSpeed;
                         const unit = variableConfig.weather.speedUnit.get() === SpeedUnits.MPH ? "m/h" : "k/h";
                         return wind != null ? `  ${wind} ${unit}` : "N/A";
                     })}
                 />
-                <label
-                    cssClasses={["labelSmall"]}
-                    label="Wind speed"/>
+                <label cssClasses={["labelSmall"]} label="Wind speed"/>
             </box>
         </box>
         <label
@@ -303,8 +268,7 @@ export default function() {
             spacing={30}>
             <For each={hourlyWeather}>
                 {(hourly) => {
-                    return <box
-                        orientation={Gtk.Orientation.VERTICAL}>
+                    return <box orientation={Gtk.Orientation.VERTICAL}>
                         <label
                             cssClasses={["labelSmall"]}
                             label={variableConfig.clockFormat24h.asAccessor().as((format24h) => {
@@ -315,19 +279,11 @@ export default function() {
                             label={getWeatherIcon(hourly.weatherCode, hourly.isDay === 1)}/>
                         <label
                             cssClasses={["labelSmall"]}
-                            label={
-                                hourly.temperature != null
-                                    ? `${hourly.temperature}${variableConfig.weather.temperatureUnit.get() === TemperatureUnits.F ? "F" : "C"}`
-                                    : "N/A"
-                            }
+                            label={hourly.temperature != null ? `${hourly.temperature}${variableConfig.weather.temperatureUnit.get() === TemperatureUnits.F ? "F" : "C"}` : "N/A"}
                         />
                         <label
                             cssClasses={["labelSmall"]}
-                            label={
-                                hourly.uvIndex != null
-                                    ? `󱩅 ${hourly.uvIndex}`
-                                    : "N/A"
-                            }
+                            label={hourly.uvIndex != null ? `󱩅 ${hourly.uvIndex}` : "N/A"}
                         />
                     </box>
                 }}
@@ -343,8 +299,7 @@ export default function() {
             spacing={30}>
             <For each={dailyWeather}>
                 {(daily) => {
-                    return <box
-                        orientation={Gtk.Orientation.VERTICAL}>
+                    return <box orientation={Gtk.Orientation.VERTICAL}>
                         <label
                             cssClasses={["labelSmall"]}
                             label={daily.time.toLocaleDateString([], { weekday: 'short', timeZone: 'UTC' })}/>
@@ -353,19 +308,11 @@ export default function() {
                             label={getWeatherIcon(daily.weatherCode, true)}/>
                         <label
                             cssClasses={["labelSmall"]}
-                            label={
-                                daily.maxTemp != null
-                                    ? `${daily.maxTemp}${variableConfig.weather.temperatureUnit.get() === TemperatureUnits.F ? "F" : "C"}`
-                                    : "N/A"
-                            }
+                            label={daily.maxTemp != null ? `${daily.maxTemp}${variableConfig.weather.temperatureUnit.get() === TemperatureUnits.F ? "F" : "C"}` : "N/A"}
                         />
                         <label
                             cssClasses={["labelSmall"]}
-                            label={
-                                daily.minTemp != null
-                                    ? `${daily.minTemp}${variableConfig.weather.temperatureUnit.get() === TemperatureUnits.F ? "F" : "C"}`
-                                    : "N/A"
-                            }
+                            label={daily.minTemp != null ? `${daily.minTemp}${variableConfig.weather.temperatureUnit.get() === TemperatureUnits.F ? "F" : "C"}` : "N/A"}
                         />
                     </box>
                 }}

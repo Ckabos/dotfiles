@@ -61,13 +61,13 @@ theme:
   name: bloodrust
   colors:
     # Ajustamos el background base añadiendo '66' al final (aprox. 40% de opacidad)
-    background: "#432D2380" 
-    foreground: "#D6D8DB"
-    primary: "#FABA50"
-    buttonPrimary: "#5098FA"
-    warning: "#FBC369"
+    background: "#241D2E80" 
+    foreground: "#E2CFD9"
+    primary: "#6550FA"
+    buttonPrimary: "#FA5092"
+    warning: "#FB69F3"
     # Damos más contraste a los bordes
-    barBorder: "#FABA50"
-    windowBorder: "#5098FA"
-    alertBorder: "#50A5FA"
+    barBorder: "#6550FA"
+    windowBorder: "#FA5092"
+    alertBorder: "#B650FA"
     scrimColor: "#00000080"

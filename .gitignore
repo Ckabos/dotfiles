@@ -26,3 +26,7 @@ __pycache__/
 venv/
 .gtk-bookmarks
 .recently-used
+
+# Copias de seguridad de los temas GTK
+.config/gtk-3.0-bk/
+.config/gtk-4.0-bk/

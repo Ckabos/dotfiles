@@ -152,7 +152,7 @@ ${widgetLines}
 
 EOFVARS
 
-sass --load-path "$BUILD_DIR" "$BUILD_DIR/main.scss" "$OUT_TMP" --no-source-map --quiet-deps
+sass --load-path "$BUILD_DIR" "$BUILD_DIR/main.scss" "$OUT_TMP" --no-source-map --quiet-deps --no-charset
 mv -f "$OUT_TMP" "$OUT_CSS"
 rm -rf "$BUILD_DIR"
 `; }
