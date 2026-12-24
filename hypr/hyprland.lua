@@ -139,8 +139,12 @@ hl.config({
         inactive_opacity = 1,
         blur = {
             enabled = true,
-            size = 10,
-            passes = 5, -- Amount of passes for a smoother blur
+            -- Con size 10 y 5 pasadas lo de detras quedaba uniforme del todo y
+            -- la transparencia de las terminales no se notaba: no habia nada
+            -- que distinguir a traves del cristal. Cada pasada multiplica el
+            -- radio efectivo, asi que bajarlas pesa mas que bajar el tamanio.
+            size = 7,
+            passes = 3,
             xray = false, -- If true, see through floating windows
         },
         shadow = {
