@@ -84,10 +84,13 @@ hl.animation({
     speed = 10,
     bezier = "default",
 })
+-- El giro del degradado del borde. La velocidad va en decimas de segundo:
+-- con 15 daba una vuelta cada segundo y medio y mareaba, y con 100 (el maximo
+-- que admite Hyprland) no se notaba. 50 son cinco segundos por vuelta.
 hl.animation({
     leaf = "borderangle",
     enabled = true,
-    speed = 15,
+    speed = 50,
     bezier = "linear",
     style = "loop",
 })

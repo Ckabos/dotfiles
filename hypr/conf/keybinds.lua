@@ -63,7 +63,10 @@ hl.bind(mainMod .. " + SHIFT + ALT + P", hl.dsp.exec_cmd("/home/efrain/.local/bi
 
 -- Anotar una captura (adaptado de ryoshot): recuadro, flecha, contador y
 -- tapar. Ctrl+S guarda, Ctrl+C copia, Ctrl+Z deshace, Esc cierra.
-hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("/home/efrain/.local/bin/caelestia-annotate"))
+-- Migrado a ryoshot (Mod+Print), que trae el mismo editor y ademas
+-- seleccion de ventana, censura, OCR y exportacion. El anterior sigue
+-- instalado: para recuperarlo, descomentar.
+-- hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("/home/efrain/.local/bin/caelestia-annotate"))
 
 -- Mantener la pantalla despierta. Sin argumentos alterna indefinidamente; el
 -- script acepta además duraciones (45m, 2h), "until 18:30" y
@@ -71,15 +74,33 @@ hl.bind(mainMod .. " + SHIFT + X", hl.dsp.exec_cmd("/home/efrain/.local/bin/cael
 -- utilidades, así que nunca se contradicen.
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("/home/efrain/.local/bin/caelestia-awake"))
 -- Selector de wallpapers
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("caelestia wallpaper"))
+-- Selector de fondos. Vive dentro del lanzador (se llega escribiendo
+-- ">wallpaper "), asi que el atajo lo abre con esa busqueda ya puesta.
+-- Antes esto llamaba a `caelestia wallpaper` sin argumentos, que no
+-- abre nada: necesita -r o -f.
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers openWith '>wallpaper '"))
 -- Emojis: panel propio adaptado de omarchy.emojis. Enter copia, Shift+Enter
 -- teclea en la ventana de debajo. El picker de la CLI sigue disponible con
 -- `caelestia emoji -p` si lo prefieres.
+-- Hoja de atajos: lista todo lo que hay en este archivo, agrupado por sus
+-- propias secciones. El catalogo lo genera caelestia-keybinds.
+-- Reconocer la cancion que suena (estilo Shazam). El panel muestra el
+-- espectro del audio que se esta analizando mientras escucha.
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle songrec"))
+
+hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle keybinds"))
+
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle emojis"))
 -- Mueve el workspace actual al SIGUIENTE monitor (relativo +1, con vuelta).
 -- Genérico: no depende de nombres de monitor; Hyprland cicla por todos.
 hl.bind(mainMod .. " + T", hl.dsp.workspace.move({ monitor = "+1" }))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("caelestia screenshot -r slurp -f"))
+-- Ryoshot: editor de capturas portado de Ryoku. Trae su propia seleccion de
+-- region, pantalla o ventana, anotaciones, censura y exportacion.
+-- Grabacion de pantalla. El mismo backend que usa ryoshot: arranca
+-- wf-recorder y, si ya hay una grabacion, la para.
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("/home/efrain/.local/bin/ryoku-shell record start"))
+
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("/home/efrain/.local/bin/caelestia-ryoshot"))
 
 -- ======================
 -- Shell (Menús y Widgets)
@@ -106,7 +127,8 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs -c caelestia ipc call not
 -- Grabador de pantalla: su tarjeta está en el panel de utilidades.
 hl.bind("print", hl.dsp.exec_cmd("qs -c caelestia ipc call drawers toggle utilities"))
 -- La captura de pantalla completa, que antes estaba en Print.
-hl.bind(mainMod .. " + CTRL + Print", hl.dsp.exec_cmd("/home/efrain/.local/bin/screenshot-full"))
+-- Migrado a ryoshot: su selector incluye pantalla completa.
+-- hl.bind(mainMod .. " + CTRL + Print", hl.dsp.exec_cmd("/home/efrain/.local/bin/screenshot-full"))
 -- OCR: selecciona un área y copia su texto al portapapeles (tesseract spa+eng).
 -- Script propio, independiente del shell.
 hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("/home/efrain/.local/bin/ocr-region"))
