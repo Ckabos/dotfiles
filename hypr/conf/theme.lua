@@ -8,15 +8,15 @@
 hl.config({
     general = {
         col = {
-            active_border = { colors = { "rgba(CECECEff)", "rgba(CECECEff)", "rgba(CECECEff)", "rgba(989898ff)", "rgba(424242ff)", "rgba(989898ff)", "rgba(CECECEff)", "rgba(CECECEff)", "rgba(CECECEff)" }, angle = 45 },
+            active_border = { colors = { "rgba(BDCDA2ff)", "rgba(BDCDA2ff)", "rgba(BDCDA2ff)", "rgba(94C841ff)", "rgba(4F7B0Aff)", "rgba(94C841ff)", "rgba(BDCDA2ff)", "rgba(BDCDA2ff)", "rgba(BDCDA2ff)" }, angle = 45 },
             inactive_border = "rgba(EEEEEEff)",
         },
     },
     group = {
         col = {
-            border_active = { colors = { "rgba(CECECEff)", "rgba(CECECEff)", "rgba(CECECEff)", "rgba(989898ff)", "rgba(424242ff)", "rgba(989898ff)", "rgba(CECECEff)", "rgba(CECECEff)", "rgba(CECECEff)" }, angle = 45 },
+            border_active = { colors = { "rgba(BDCDA2ff)", "rgba(BDCDA2ff)", "rgba(BDCDA2ff)", "rgba(94C841ff)", "rgba(4F7B0Aff)", "rgba(94C841ff)", "rgba(BDCDA2ff)", "rgba(BDCDA2ff)", "rgba(BDCDA2ff)" }, angle = 45 },
             border_inactive = "rgba(EEEEEEff)",
-            border_locked_active = { colors = { "rgba(CECECEff)", "rgba(CECECEff)", "rgba(CECECEff)", "rgba(989898ff)", "rgba(424242ff)", "rgba(989898ff)", "rgba(CECECEff)", "rgba(CECECEff)", "rgba(CECECEff)" }, angle = 45 },
+            border_locked_active = { colors = { "rgba(BDCDA2ff)", "rgba(BDCDA2ff)", "rgba(BDCDA2ff)", "rgba(94C841ff)", "rgba(4F7B0Aff)", "rgba(94C841ff)", "rgba(BDCDA2ff)", "rgba(BDCDA2ff)", "rgba(BDCDA2ff)" }, angle = 45 },
             border_locked_inactive = "rgba(EEEEEEff)",
         },
         groupbar = {
